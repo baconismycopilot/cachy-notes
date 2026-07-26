@@ -22,6 +22,7 @@ cachy-notes/
 | Steam launch wrapper (stop services while gaming) | `scripts/steam-game.sh` |
 | Proton HDR/Wayland/NTSYNC launch options | `notes/gaming.md` |
 | Passwordless systemctl for the wrapper | `notes/sudoers.md` |
+| MT7927 Bluetooth firmware / slow boot fix         | `notes/bluetooth-mt7927.md` |
 
 ## Conventions
 
