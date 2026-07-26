@@ -1,0 +1,30 @@
+# cachy-notes
+
+Personal knowledge base for my CachyOS setup — configs, scripts, and the
+"how did I fix that again?" stuff.
+
+## Layout
+
+```
+cachy-notes/
+├── scripts/        # Executable helpers (wrappers, automation)
+│   └── steam-game.sh
+├── notes/          # Markdown docs, one topic per file
+│   ├── gaming.md
+│   └── sudoers.md
+└── README.md
+```
+
+## Quick reference
+
+| Topic | Where |
+|---|---|
+| Steam launch wrapper (stop services while gaming) | `scripts/steam-game.sh` |
+| Proton HDR/Wayland/NTSYNC launch options | `notes/gaming.md` |
+| Passwordless systemctl for the wrapper | `notes/sudoers.md` |
+
+## Conventions
+
+- Scripts are self-contained and commented — copy to `~/bin/` and `chmod +x`.
+- Notes explain *why*, scripts show *how*.
+- One topic per note file; keep them short enough to skim.
