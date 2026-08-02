@@ -1,0 +1,10 @@
+# Boot diagnostic output — reports capture /etc/fstab (possibly with
+# credentials= paths), kernel cmdline, hostnames and full journal errors.
+# They default to ~/boot-diagnostics/, but guard the repo in case one is
+# ever generated or copied in here.
+boot-diagnostics/
+boot-report_*.txt
+boot-plot_*.svg
+
+# Claude Code transient settings writes
+.claude/settings.local.json.tmp.*

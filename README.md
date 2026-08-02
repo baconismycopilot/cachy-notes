@@ -8,10 +8,14 @@ Personal knowledge base for my CachyOS setup — configs, scripts, and the
 ```
 cachy-notes/
 ├── scripts/        # Executable helpers (wrappers, automation)
+│   ├── boot-diagnostics.sh
 │   └── steam-game.sh
 ├── notes/          # Markdown docs, one topic per file
+│   ├── bluetooth-mt7927.md
+│   ├── boot.md
 │   ├── gaming.md
 │   └── sudoers.md
+├── .gitignore
 └── README.md
 ```
 
@@ -23,6 +27,8 @@ cachy-notes/
 | Proton HDR/Wayland/NTSYNC launch options | `notes/gaming.md` |
 | Passwordless systemctl for the wrapper | `notes/sudoers.md` |
 | MT7927 Bluetooth firmware / slow boot fix         | `notes/bluetooth-mt7927.md` |
+| Slow boot diagnostics report (systemd-analyze, journal, fstab) | `scripts/boot-diagnostics.sh` |
+| Reading the boot report + why each common fix works | `notes/boot.md` |
 
 ## Conventions
 
