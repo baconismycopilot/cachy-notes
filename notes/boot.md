@@ -18,13 +18,44 @@ thin.
    while nothing waits on it, and a unit that blocks everything can look
    cheap. See `bluetooth-mt7927.md` — blame pointed at NVMe `.device` units
    for a stall that was actually the Bluetooth radio.
-4. **Silent gaps** — if the time is real but nothing accounts for it, the
-   stall is in a phase that isn't narrating. Boot once with
-   `rd.udev.log_level=debug systemd.log_level=debug systemd.log_target=kmsg`
-   to make the initrd talk.
+4. **SILENT GAPS** — the section that usually has the answer. It walks the
+   boot journal by monotonic timestamp and prints every stretch of ≥1s where
+   nothing was logged, with the lines on either side. A stall that no unit
+   owns shows up here and nowhere else.
+5. **REPEATED MESSAGES** — retry loops, sorted by *span* rather than count.
+   40 identical PCI lines in 20ms is enumeration; 3 lines spread over 10s is
+   something failing and retrying. Only kernel/udev messages are considered —
+   systemd condition-checks repeat across the initrd/rootfs boundary and
+   otherwise bury the signal.
+
+If the gap section still doesn't explain it, boot once with
+`rd.udev.log_level=debug systemd.log_level=debug systemd.log_target=kmsg` to
+make the initrd narrate its silent stretch.
 
 Rule of thumb: `blame` says what was *slow*, `critical-chain` says what was
-*in the way*. Only the second one costs you wall-clock.
+*in the way*, and SILENT GAPS says what neither of them can see. Only the
+last two cost you wall-clock.
+
+### Worked example
+
+A 1min 11s boot here showed `blame` blaming `archlinux-keyring-wkd-sync`
+(1m21s), `cachyos-rate-mirrors` (46s), and three NVMe `.device` units (33.8s).
+All five were wrong: the first two are background network jobs nothing waits
+on, and the NVMe drive had actually enumerated at 2.3s in the initrd — its
+33.8s was udev queue backlog, not a slow disk.
+
+SILENT GAPS found five consecutive holes from 11.6s to 36.2s, every one
+bracketed by:
+
+```
+usb 1-6: parse_audio_format_rates_v2v3(): unable to retrieve number of sample rates (clock 1)
+```
+
+Onboard ASUS USB audio (`0b05:1b9b`), retrying every ~5.1s for ~24s before
+`snd-usb-audio` finished registering — and `local-fs.target` cleared 112ms
+later. Everything downstream (network, `network-online`, the desktop) was
+just queued behind it. The old journal grep missed it completely: the line
+contains none of `timeout`, `failed`, or `waiting for`.
 
 ## The fixes
 
@@ -85,6 +116,27 @@ timeout, every boot.
 - `x-systemd.mount-timeout=10s` — cap the wait if you do want it at boot.
 
 The script flags network mounts missing `nofail` for you.
+
+### Boot loader menu timeout
+
+The `loader` number in `systemd-analyze time` is mostly the menu countdown.
+The script reads whichever config it finds; each loader hides it somewhere
+different:
+
+| Loader | File | Directive |
+|---|---|---|
+| Limine (CachyOS default) | `/boot/limine.conf` | `timeout:` |
+| systemd-boot | `/boot/loader/loader.conf` | `timeout` |
+| GRUB | `/etc/default/grub` | `GRUB_TIMEOUT` |
+
+All three default to 5s. Setting it to `0` still allows interrupting the
+countdown by holding a key on most setups, so it's close to free.
+
+**This is the one section that needs root.** `/boot` is usually vfat mounted
+`umask=0077`, so an unprivileged run reports the loader product (via
+`bootctl`) but can't read its config. Everything else in the report works
+fine as a normal user, provided you're in `wheel` — `/var/log/journal` gets a
+`group:wheel:r-x` ACL, so the journal is fully readable without sudo.
 
 ### Long firmware time
 
