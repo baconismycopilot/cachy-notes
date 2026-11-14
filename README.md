@@ -12,6 +12,7 @@ cachy-notes/
 │   ├── install-steam-game.sh
 │   └── steam-game.sh
 ├── notes/          # Markdown docs, one topic per file
+│   ├── aw3225qf-refresh-rate.md
 │   ├── bluetooth-mt7927.md
 │   ├── boot.md
 │   ├── gaming.md
@@ -31,6 +32,7 @@ cachy-notes/
 | MT7927 Bluetooth firmware / slow boot fix         | `notes/bluetooth-mt7927.md` |
 | Slow boot diagnostics report (systemd-analyze, journal, fstab) | `scripts/boot-diagnostics.sh` |
 | Reading the boot report + why each common fix works | `notes/boot.md` |
+| AW3225QF refresh rates on NVIDIA Wayland (239.99 / 119.88 Hz explained) | `notes/aw3225qf-refresh-rate.md` |
 
 ## Conventions
 
