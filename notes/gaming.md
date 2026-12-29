@@ -45,6 +45,53 @@ PROTON_ENABLE_WAYLAND=1 PROTON_ENABLE_HDR=1 PROTON_USE_NTSYNC=1 ~/bin/steam-game
 Requirements: HDR enabled in compositor (Plasma 6 display settings), HDR-capable
 game, recent Proton.
 
+## Where Steam lives
+
+The Steam client is split across two drives. The full storage layout and the
+reason for it are in `~/repos/baconismycopilot/local-ai/docs/storage.md`.
+
+| Path | Drive | Holds |
+|---|---|---|
+| `~/.local/share/Steam` | btrfs RAID1 root (9100 Pros) | client, runtime, `config`, `userdata`; library 0, empty |
+| `~/.local/share/steam-compatdata` | btrfs RAID1 root | Proton prefixes, so local game saves |
+| `/scratch/steam` | `scratch` 980 Pro, no redundancy | library 1: `steamapps` (games, shader cache) |
+| `/scratch/steam/steamapps/compatdata` | symlink | points to `~/.local/share/steam-compatdata` |
+
+Games are kept off the mirror because RAID1 halves capacity and games can be
+downloaded again. The client, settings and saves stay on the mirror because they
+are small and cannot be downloaded again.
+
+If the scratch drive is missing, `nofail` in fstab lets the system boot, Steam
+starts normally, and the games on library 1 show as not installed. Do not
+reinstall them: plug the drive back in and restart Steam.
+
+### History
+
+Until 2026-12-28 all of `~/.local/share/Steam` was a symlink to `/scratch/steam`
+(from `local-ai/setup/06-migrate-to-980.sh`). That moved the client and the saves
+along with the games, so Steam could not start without the 980 Pro. No fstab
+option fixes that, because the missing files are the client itself.
+`local-ai/setup/10-steam-client-to-mirror.sh` undid it. It also re-pointed the
+absolute symlinks inside the Proton prefixes, which link into
+`compatibilitytools.d` and into the official Proton folders under `steamapps/common`.
+
+### Cleanup after the move
+
+When Steam and a few games have run fine, delete the rollback copies on the
+scratch drive:
+
+```bash
+rm -rf /scratch/steam/.client-old /scratch/steam/steamapps/compatdata.old
+rm /scratch/steam/steamapps/libraryfolders.vdf.old ~/.steam/registry.vdf.bak
+```
+
+Optional: stop writes into the empty mountpoint folder on the root filesystem
+when the drive is missing. Run this once with the drive unmounted:
+
+```bash
+sudo umount /scratch/steam && sudo chattr +i /scratch/steam && sudo mount /scratch/steam
+```
+
 ## game-performance vs gamemode
 
 CachyOS recommends its own `game-performance` wrapper (power profile switching)

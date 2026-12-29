@@ -28,6 +28,7 @@ cachy-notes/
 | Steam launch wrapper (stop services while gaming) | `scripts/steam-game.sh` |
 | Installer for the wrapper (backup / restore / uninstall) | `scripts/install-steam-game.sh` |
 | Proton HDR/Wayland/NTSYNC launch options | `notes/gaming.md` |
+| Steam client on the mirror, games on a separate drive (Steam starts with the drive missing) | `notes/gaming.md` |
 | Letting the wrapper stop services (sudoers or polkit) | `notes/sudoers.md` |
 | MT7927 Bluetooth firmware / slow boot fix         | `notes/bluetooth-mt7927.md` |
 | Slow boot diagnostics report (systemd-analyze, journal, fstab) | `scripts/boot-diagnostics.sh` |
